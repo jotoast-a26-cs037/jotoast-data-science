@@ -1,0 +1,4 @@
+id_transaksi,tanggal,jam,menu_id,qty,harga_saat_transaksi,subtotal,total,pembayaran,kembalian,nama_metode_bayar,status
+TRN06433,2026-09-11,11:18:58,,,,,12000,12000,0,QRIS,completed
+TRN06924,2026-09-18,17:00:37,,,,,9000,9000,0,QRIS,completed
+TRN07470,2026-09-27,19:36:19,,,,,24000,24000,0,QRIS,completed
