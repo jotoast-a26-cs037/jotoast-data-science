@@ -42,6 +42,34 @@ def load_csv(path):
     return pd.read_csv(path)
 
 
+KOLOM_WAJIB = {
+    "transaksi_level.csv": ["tanggal", "total"],
+    "transaksi_prepared.csv": ["tanggal", "menu_id", "qty", "subtotal"],
+    "menu_prepared.csv": ["id", "hpp"],
+    "tiktok_prepared.csv": ["tanggal"],
+}
+
+
+def baca_data(path, unggahan):
+    """Pakai file yang diunggah pengguna bila ada, kalau tidak pakai data bawaan."""
+    if unggahan is not None:
+        data = pd.read_csv(unggahan)
+        sumber = unggahan.name
+    else:
+        data = load_csv(path)
+        sumber = path.name
+
+    kurang = [k for k in KOLOM_WAJIB[path.name] if k not in data.columns]
+    if kurang:
+        st.error(
+            f"File {sumber} tidak punya kolom wajib: {', '.join(kurang)}. "
+            "Gunakan file dengan format yang sama seperti folder 02_Data_Cleaning."
+        )
+        st.stop()
+
+    return data
+
+
 def filter_tanggal(data, kolom_tanggal, tanggal_awal, tanggal_akhir):
     data = data.copy()
 
@@ -121,11 +149,22 @@ st.write(
 # 4. MEMBACA DATA
 # ==========================================
 
+with st.sidebar:
+    st.header("Perbarui data")
+    st.caption(
+        "Opsional. Unggah CSV baru dengan kolom yang sama untuk memperbarui "
+        "tampilan. Bila kosong, dipakai data bawaan."
+    )
+    unggah_level = st.file_uploader("transaksi_level.csv", type="csv", key="unggah_level")
+    unggah_transaksi = st.file_uploader("transaksi_prepared.csv", type="csv", key="unggah_transaksi")
+    unggah_menu = st.file_uploader("menu_prepared.csv", type="csv", key="unggah_menu")
+    unggah_tiktok = st.file_uploader("tiktok_prepared.csv", type="csv", key="unggah_tiktok")
+
 try:
-    df_transaksi_level = load_csv(TRANSAKSI_LEVEL_PATH)
-    df_transaksi = load_csv(TRANSAKSI_PATH)
-    df_menu = load_csv(MENU_PATH)
-    df_tiktok = load_csv(TIKTOK_PATH)
+    df_transaksi_level = baca_data(TRANSAKSI_LEVEL_PATH, unggah_level)
+    df_transaksi = baca_data(TRANSAKSI_PATH, unggah_transaksi)
+    df_menu = baca_data(MENU_PATH, unggah_menu)
+    df_tiktok = baca_data(TIKTOK_PATH, unggah_tiktok)
 
 except FileNotFoundError as e:
     st.error(str(e))
