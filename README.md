@@ -802,6 +802,38 @@ Sementara itu, file transaksi_perlu_review.csv disimpan secara terpisah sebagai 
 ### **11. Dashboard**
 
 ### **12. Prediction Model**
+## 12. Model Prediksi Interaksi TikTok
+
+**Tujuan.** Memprediksi apakah besok interaksi TikTok Jotoast tinggi atau rendah, dari performa hari ini dan 7 hari terakhir, untuk membantu pemilik memilih hari unggah. Notebook: `04_Modeling.ipynb`.
+
+**Data.** `02_Data_Cleaning/tiktok_prepared.csv`: 365 hari (23 Nov 2025 sampai 22 Nov 2026), data primer dari pemilik Jotoast. Tingkat interaksi = `rasio_interaksi` (total interaksi dibagi Video Views).
+
+**Pencegahan kebocoran data.** Fitur hanya memakai data sampai hari ini, sedangkan target adalah hari berikutnya. Data dibagi berdasarkan waktu (80% awal untuk latih, 20% akhir untuk uji). Ambang dan penskalaan dihitung dari data latih saja. Model dipilih lewat validasi silang berurutan (`TimeSeriesSplit`) pada data latih, dan data uji dipakai sekali.
+
+**Feature engineering dan pengaruhnya (Percobaan 1, Logistic Regression, F1-macro).**
+
+| Paket fitur | CV latih | Uji |
+|---|---|---|
+| A. Hanya hari | 0,489 | 0,338 |
+| B. Hari + performa hari ini | 0,533 | 0,405 |
+| C. B + tren 7 hari | 0,560 | 0,463 |
+
+**Hasil (F1-macro pada data uji).**
+
+| Percobaan | Definisi kelas tinggi | Model terpilih | Uji | Kelas terbanyak | Sama seperti hari ini |
+|---|---|---|---|---|---|
+| 1 | Rasio besok di atas median data latih | Logistic Regression | 0,463 | 0,463 | 0,535 |
+| 2 | Rasio besok di atas median 28 hari terakhir | Logistic Regression | 0,398 | 0,365 | 0,483 |
+
+Pada percobaan 2, Random Forest mendapat F1-macro uji 0,425 (CV latih 0,432) dan akurasi 0,574.
+
+**Temuan.** Pada percobaan 1, kelas tinggi mencapai 50% di data latih tetapi hanya 13,9% di data uji karena rasio interaksi turun seiring waktu (rata-rata bulanan sekitar 0,035 pada awal data menjadi sekitar 0,012 pada Oktober dan November 2026), sehingga model menebak "rendah" untuk semua hari uji. Percobaan 2 dibuat setelah melihat hasil itu, memakai target relatif terhadap median 28 hari agar tidak terpengaruh pergeseran, dan proporsi kelas menjadi seimbang (0,417 latih, 0,426 uji). Namun model tetap tidak lebih baik dari pembanding "sama seperti hari ini".
+
+**Kesimpulan.** Model tidak lebih baik dari pembanding sederhana, sehingga **tidak diintegrasikan ke aplikasi** dan tidak dipakai sebagai dasar keputusan konten.
+
+**Keterbatasan.** Data hanya satu akun selama satu tahun, dan data uji hanya 61 sampai 72 hari. Jumlah views per bulan sangat berfluktuasi (rata-rata harian sekitar 29 sampai 983), dan interaksi dipengaruhi hal di luar data ini seperti isi video, algoritma, dan hari libur. Percobaan 2 didefinisikan ulang setelah hasil percobaan 1 terlihat, jadi skornya tidak boleh dibaca sebagai hasil yang diuji secara terpisah.
+
+**File.** `models/tiktok_metrics.json` (percobaan 1), `models/tiktok_metrics_percobaan2.json` (percobaan 2). Berkas `.joblib` disimpan untuk reproduksi, bukan untuk dipakai di aplikasi.
 
 ## **C. PROJECT SUPPORT**
 

@@ -1,0 +1,55 @@
+{
+  "tujuan": "Prediksi interaksi TikTok besok (tinggi atau rendah)",
+  "model_terpilih": "Logistic Regression",
+  "ambang_rasio_tinggi": 0.02482,
+  "jumlah_hari_latih": 286,
+  "jumlah_hari_uji": 72,
+  "f1_macro_uji": 0.463,
+  "pembanding_kelas_terbanyak": 0.463,
+  "pembanding_sama_seperti_hari_ini": 0.535,
+  "kesimpulan": "Model TIDAK lebih baik dari pembanding sederhana; hasil ini tidak boleh dipakai sebagai alasan mengubah keputusan konten.",
+  "tabel_perbandingan": [
+    {
+      "Paket fitur": "A. Hanya hari",
+      "Model": "Logistic Regression",
+      "F1-macro CV (latih)": 0.489,
+      "F1-macro uji": 0.338,
+      "Akurasi uji": 0.389
+    },
+    {
+      "Paket fitur": "A. Hanya hari",
+      "Model": "Random Forest",
+      "F1-macro CV (latih)": 0.489,
+      "F1-macro uji": 0.338,
+      "Akurasi uji": 0.389
+    },
+    {
+      "Paket fitur": "B. Hari + performa hari ini",
+      "Model": "Logistic Regression",
+      "F1-macro CV (latih)": 0.533,
+      "F1-macro uji": 0.405,
+      "Akurasi uji": 0.681
+    },
+    {
+      "Paket fitur": "B. Hari + performa hari ini",
+      "Model": "Random Forest",
+      "F1-macro CV (latih)": 0.483,
+      "F1-macro uji": 0.47,
+      "Akurasi uji": 0.736
+    },
+    {
+      "Paket fitur": "C. B + tren 7 hari",
+      "Model": "Logistic Regression",
+      "F1-macro CV (latih)": 0.56,
+      "F1-macro uji": 0.463,
+      "Akurasi uji": 0.861
+    },
+    {
+      "Paket fitur": "C. B + tren 7 hari",
+      "Model": "Random Forest",
+      "F1-macro CV (latih)": 0.432,
+      "F1-macro uji": 0.455,
+      "Akurasi uji": 0.833
+    }
+  ]
+}
