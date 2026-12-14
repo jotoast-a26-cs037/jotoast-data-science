@@ -121,6 +121,7 @@ h1, h2, h3, h4, .jt-title { color: #231A14 !important; }
     background-color: #FFFFFF !important; color: #231A14 !important;
 }
 [data-baseweb="tag"], [data-baseweb="tag"] * { background-color: #E10019 !important; color: #FFFFFF !important; }
+.stApp span[data-tag], .stApp span[data-tag] * { color: #FFFFFF !important; }
 
 /* Unggah file */
 [data-testid="stFileUploaderDropzone"] {
@@ -542,7 +543,7 @@ def tampilkan_filter_tanggal(data, kolom, key):
             value=tanggal_min,
             min_value=tanggal_min,
             max_value=tanggal_max,
-            key=f"{key}_awal"
+            key=f"{key}_awal_{tanggal_min}_{tanggal_max}"
         )
 
     with col2:
@@ -551,7 +552,7 @@ def tampilkan_filter_tanggal(data, kolom, key):
             value=tanggal_max,
             min_value=tanggal_min,
             max_value=tanggal_max,
-            key=f"{key}_akhir"
+            key=f"{key}_akhir_{tanggal_min}_{tanggal_max}"
         )
 
     if tanggal_awal > tanggal_akhir:
@@ -564,6 +565,126 @@ def tampilkan_filter_tanggal(data, kolom, key):
         tanggal_awal,
         tanggal_akhir
     )
+
+
+# ==========================================
+# 2B. PENGOLAHAN FILE MENTAH YANG DIUNGGAH
+# ==========================================
+
+BULAN_UNGGAH = {
+    "januari": 1, "februari": 2, "maret": 3, "april": 4, "mei": 5,
+    "juni": 6, "juli": 7, "agustus": 8, "september": 9, "oktober": 10,
+    "november": 11, "desember": 12,
+    "january": 1, "february": 2, "march": 3, "may": 5, "june": 6,
+    "july": 7, "august": 8, "october": 10, "december": 12,
+}
+
+
+def baca_unggahan(berkas, wajib, nama):
+    """Baca CSV (pemisah koma atau titik koma) dan periksa kolom wajib."""
+    try:
+        berkas.seek(0)
+        data = pd.read_csv(berkas, sep=None, engine="python",
+                           encoding="utf-8-sig")
+    except Exception:
+        st.error(f"{nama} tidak bisa dibaca. Pastikan formatnya CSV.")
+        st.stop()
+
+    data.columns = [str(k).strip() for k in data.columns]
+    kurang = [k for k in wajib if k not in data.columns]
+    if kurang:
+        st.error(
+            f"{nama} sepertinya bukan file yang benar. "
+            f"Kolom yang tidak ditemukan: {', '.join(kurang)}."
+        )
+        st.stop()
+    return data
+
+
+def ke_tanggal(kolom):
+    """Terima 2026-09-01 maupun 01/09/2026."""
+    teks = kolom.astype(str).str.strip()
+    hasil = pd.to_datetime(teks, format="%Y-%m-%d", errors="coerce")
+    if hasil.isna().all():
+        hasil = pd.to_datetime(teks, dayfirst=True, errors="coerce")
+    return hasil
+
+
+def olah_transaksi(berkas):
+    """Dari ekspor kasir (satu baris per menu) menjadi dua tabel dashboard."""
+    data = baca_unggahan(
+        berkas,
+        ["id_transaksi", "tanggal", "jam", "menu_id", "qty",
+         "subtotal", "total", "nama_metode_bayar", "status"],
+        "File transaksi",
+    )
+    data = data[data["status"].astype(str).str.lower().str.strip() == "completed"].copy()
+    data["tanggal"] = ke_tanggal(data["tanggal"])
+    data = data.dropna(subset=["id_transaksi", "tanggal"])
+    if data.empty:
+        st.error("File transaksi tidak berisi transaksi 'completed' yang bisa dibaca.")
+        st.stop()
+
+    per_transaksi = data.drop_duplicates("id_transaksi")[
+        ["id_transaksi", "tanggal", "jam", "total",
+         "nama_metode_bayar", "status"]
+    ].copy()
+    per_transaksi["hari"] = per_transaksi["tanggal"].dt.day_name()
+    per_transaksi["jam_ke"] = pd.to_numeric(
+        per_transaksi["jam"].astype(str).str.split(r"[:.]", regex=True).str[0],
+        errors="coerce",
+    )
+    return per_transaksi, data
+
+
+def urai_tanggal_tiktok(kolom, tahun_terakhir):
+    """Ekspor TikTok menulis '23 November' tanpa tahun, urut lama ke baru."""
+    pasangan = []
+    for teks in kolom.astype(str):
+        bagian = teks.strip().split()
+        try:
+            pasangan.append((BULAN_UNGGAH[bagian[1].lower()], int(bagian[0])))
+        except (IndexError, KeyError, ValueError):
+            pasangan.append(None)
+
+    hasil = [pd.NaT] * len(pasangan)
+    tahun = tahun_terakhir
+    # Statistik tidak mungkin berasal dari masa depan
+    akhir = next((x for x in reversed(pasangan) if x is not None), None)
+    hari_ini = pd.Timestamp.today()
+    if akhir and tahun == hari_ini.year and akhir > (hari_ini.month, hari_ini.day):
+        tahun -= 1
+    sebelumnya = None
+    for i in range(len(pasangan) - 1, -1, -1):
+        if pasangan[i] is None:
+            continue
+        if sebelumnya is not None and pasangan[i] > sebelumnya:
+            tahun -= 1
+        sebelumnya = pasangan[i]
+        hasil[i] = pd.to_datetime(
+            f"{tahun}-{pasangan[i][0]:02d}-{pasangan[i][1]:02d}", errors="coerce"
+        )
+    return pd.to_datetime(pd.Series(hasil, index=kolom.index))
+
+
+def olah_tiktok(berkas, tahun_terakhir):
+    data = baca_unggahan(
+        berkas,
+        ["Date", "Video Views", "Profile Views", "Likes", "Comments", "Shares"],
+        "File TikTok",
+    )
+    data["tanggal"] = urai_tanggal_tiktok(data["Date"], tahun_terakhir)
+    if data["tanggal"].isna().all():
+        st.error("Tanggal di file TikTok tidak bisa dibaca (contoh: 23 November).")
+        st.stop()
+
+    views = pd.to_numeric(data["Video Views"], errors="coerce").fillna(0)
+    q1, q3 = views.quantile(0.25), views.quantile(0.75)
+    data["is_lonjakan"] = views > q3 + 1.5 * (q3 - q1)
+    data["comments_bersih"] = pd.to_numeric(
+        data["Comments"], errors="coerce"
+    ).fillna(0).clip(lower=0)
+    return data
 
 
 # ==========================================
@@ -598,20 +719,50 @@ st.write(
 
 with st.sidebar:
     st.header("Perbarui data")
-    st.caption(
-        "Opsional. Unggah CSV baru dengan kolom yang sama untuk memperbarui "
-        "tampilan. Bila kosong, dipakai data bawaan."
+    st.write(
+        "Punya data baru? Unggah file CSV apa adanya, "
+        "tidak perlu diubah dulu. Kalau tidak diisi, "
+        "dashboard memakai data yang sudah ada."
     )
-    unggah_level = st.file_uploader("transaksi_level.csv", type="csv", key="unggah_level")
-    unggah_transaksi = st.file_uploader("transaksi_prepared.csv", type="csv", key="unggah_transaksi")
-    unggah_menu = st.file_uploader("menu_prepared.csv", type="csv", key="unggah_menu")
-    unggah_tiktok = st.file_uploader("tiktok_prepared.csv", type="csv", key="unggah_tiktok")
+    unggah_transaksi = st.file_uploader(
+        "1. Data transaksi (detail_transaksi.csv)",
+        type="csv", key="unggah_transaksi")
+    unggah_menu = st.file_uploader(
+        "2. Daftar menu (menu.csv)", type="csv", key="unggah_menu")
+    unggah_tiktok = st.file_uploader(
+        "3. Statistik TikTok (Overview.csv)",
+        type="csv", key="unggah_tiktok")
+    tahun_tiktok = None
+    if unggah_tiktok is not None:
+        hari_ini = pd.Timestamp.today()
+        tahun_tiktok = int(st.number_input(
+            "Tahun tanggal terakhir di file TikTok",
+            min_value=2020, max_value=hari_ini.year, value=hari_ini.year,
+            help="File TikTok tidak mencantumkan tahun.",
+        ))
+    st.caption(
+        "Data yang diunggah hanya tampil di layarmu dan hilang "
+        "saat halaman dimuat ulang."
+    )
 
 try:
-    df_transaksi_level = baca_data(TRANSAKSI_LEVEL_PATH, unggah_level)
-    df_transaksi = baca_data(TRANSAKSI_PATH, unggah_transaksi)
-    df_menu = baca_data(MENU_PATH, unggah_menu)
-    df_tiktok = baca_data(TIKTOK_PATH, unggah_tiktok)
+    if unggah_transaksi is not None:
+        df_transaksi_level, df_transaksi = olah_transaksi(unggah_transaksi)
+    else:
+        df_transaksi_level = baca_data(TRANSAKSI_LEVEL_PATH, None)
+        df_transaksi = baca_data(TRANSAKSI_PATH, None)
+
+    if unggah_menu is not None:
+        df_menu = baca_unggahan(
+            unggah_menu, ["id", "nama_menu", "nama_kategori", "hpp"],
+            "File menu")
+    else:
+        df_menu = baca_data(MENU_PATH, None)
+
+    if unggah_tiktok is not None:
+        df_tiktok = olah_tiktok(unggah_tiktok, tahun_tiktok)
+    else:
+        df_tiktok = baca_data(TIKTOK_PATH, None)
 
 except FileNotFoundError as e:
     st.error(str(e))
@@ -620,6 +771,20 @@ except FileNotFoundError as e:
         "02_Data_Cleaning dan nama file sudah sesuai."
     )
     st.stop()
+
+if unggah_transaksi is not None or unggah_menu is not None:
+    id_terjual = pd.to_numeric(df_transaksi["menu_id"], errors="coerce").dropna()
+    id_menu = pd.to_numeric(df_menu["id"], errors="coerce")
+    tidak_dikenal = sorted(set(id_terjual[~id_terjual.isin(id_menu)].astype(int)))
+    if tidak_dikenal:
+        st.warning(
+            "Ada menu di data transaksi yang belum ada di daftar menu "
+            f"(id: {', '.join(map(str, tidak_dikenal))}). "
+            "Unggah juga daftar menu terbaru."
+        )
+
+if any(f is not None for f in [unggah_transaksi, unggah_menu, unggah_tiktok]):
+    st.sidebar.info("Sedang menampilkan data yang kamu unggah.")
 
 
 # ==========================================
@@ -689,7 +854,6 @@ NAMA_KOLOM_OVERVIEW = {
     "nama_metode_bayar": "Metode Bayar",
     "status": "Status",
     "hari": "Hari",
-    "jam_ke": "Jam ke",
 }
 
 with tab_overview:
@@ -697,8 +861,7 @@ with tab_overview:
     st.header("Overview Penjualan")
 
     st.caption(
-        "Ringkasan penjualan berdasarkan data transaksi "
-        "level transaksi."
+        "Ringkasan penjualan dari seluruh transaksi."
     )
 
     df_overview = tampilkan_filter_tanggal(
@@ -720,7 +883,7 @@ with tab_overview:
                 "Pilih hari",
                 options=daftar_hari,
                 default=daftar_hari,
-                key="overview_hari"
+                key=f"overview_hari_{'_'.join(daftar_hari)}"
             )
 
             df_overview = df_overview[
@@ -740,7 +903,7 @@ with tab_overview:
                 "Metode pembayaran",
                 options=daftar_metode,
                 default=daftar_metode,
-                key="overview_metode"
+                key=f"overview_metode_{'_'.join(map(str, daftar_metode))}"
             )
 
             df_overview = df_overview[
@@ -794,7 +957,8 @@ with tab_overview:
 
         tabel_overview = (
             df_overview
-            .drop(columns=["datetime"], errors="ignore")
+            .drop(columns=["datetime", "jam_ke"], errors="ignore")
+            .replace({"status": {"completed": "Selesai"}})
             .rename(columns=NAMA_KOLOM_OVERVIEW)
         )
 
@@ -906,14 +1070,16 @@ with tab_bq1:
 
         if jumlah_menu_tersedia > 0:
 
-            jumlah_top_menu = st.slider(
-                "Jumlah menu yang ditampilkan",
-                min_value=1,
-                max_value=jumlah_menu_tersedia,
-                value=min(10, jumlah_menu_tersedia),
-                step=1,
-                key="bq1_top_menu"
-            )
+            jumlah_top_menu = jumlah_menu_tersedia
+            if jumlah_menu_tersedia > 1:
+                jumlah_top_menu = st.slider(
+                    "Jumlah menu yang ditampilkan",
+                    min_value=1,
+                    max_value=jumlah_menu_tersedia,
+                    value=min(10, jumlah_menu_tersedia),
+                    step=1,
+                    key=f"bq1_top_menu_{jumlah_menu_tersedia}"
+                )
 
             st.subheader("Menu dengan Jumlah Terjual Terbanyak")
 
@@ -1002,13 +1168,21 @@ with tab_bq1:
                 "lainnya dan menggunakan HPP yang tersedia pada data menu."
             )
 
-            st.caption(
-                "Catatan data: pada keseluruhan periode data, terdapat "
-                "3 transaksi completed senilai Rp45.000 yang tidak memiliki "
-                "rincian menu. Transaksi tersebut tetap dihitung pada "
-                "Overview dan BQ2, tetapi tidak termasuk dalam perhitungan "
-                "omzet menu pada BQ1."
-            )
+            tanpa_menu = df_transaksi_level[
+                ~df_transaksi_level["id_transaksi"].isin(
+                    df_transaksi.dropna(
+                        subset=["menu_id", "qty", "subtotal"]
+                    )["id_transaksi"]
+                )
+            ]
+            if not tanpa_menu.empty:
+                st.caption(
+                    "Catatan data: pada keseluruhan periode data, terdapat "
+                    f"{format_angka(len(tanpa_menu))} transaksi senilai "
+                    f"{format_rupiah(tanpa_menu['total'].sum())} yang tidak "
+                    "memiliki rincian menu. Transaksi tersebut tetap dihitung "
+                    "pada Overview dan BQ2, tetapi tidak pada BQ1."
+                )
 
 # ==========================================
 # TAB BQ2 - POLA PENJUALAN
@@ -1359,14 +1533,16 @@ with tab_bq3:
 
         jumlah_pasangan_tersedia = len(hasil_pasangan)
 
-        jumlah_top_pasangan = st.slider(
-            "Jumlah pasangan menu yang ditampilkan",
-            min_value=1,
-            max_value=jumlah_pasangan_tersedia,
-            value=min(10, jumlah_pasangan_tersedia),
-            step=1,
-            key="bq3_top_pasangan"
-        )
+        jumlah_top_pasangan = jumlah_pasangan_tersedia
+        if jumlah_pasangan_tersedia > 1:
+            jumlah_top_pasangan = st.slider(
+                "Jumlah pasangan menu yang ditampilkan",
+                min_value=1,
+                max_value=jumlah_pasangan_tersedia,
+                value=min(10, jumlah_pasangan_tersedia),
+                step=1,
+                key=f"bq3_top_pasangan_{jumlah_pasangan_tersedia}"
+            )
 
         top_pasangan = hasil_pasangan.head(
             jumlah_top_pasangan
@@ -1710,6 +1886,3 @@ with tab_bq4:
                 "menunjukkan bahwa perubahan views disebabkan oleh "
                 "promosi tertentu."
             )
-st.markdown('<style>.stApp [data-baseweb=tag], .stApp [data-baseweb=tag] * {color:#fff !important; fill:#fff !important;}</style>', unsafe_allow_html=True)
-
-st.markdown('<style>.stApp span[data-tag], .stApp span[data-tag] * {color:#fff !important;}</style>', unsafe_allow_html=True)
