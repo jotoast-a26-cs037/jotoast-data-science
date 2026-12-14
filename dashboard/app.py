@@ -2,6 +2,17 @@ import streamlit as st
 import pandas as pd
 from pathlib import Path
 from itertools import combinations
+import base64
+from PIL import Image
+import altair as alt
+
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+LOGO_PATH = ASSETS_DIR / "jotoast-logo.png"
+
+try:
+    ICON = Image.open(LOGO_PATH)
+except Exception:
+    ICON = "🥪"
 
 
 # ==========================================
@@ -10,9 +21,419 @@ from itertools import combinations
 
 st.set_page_config(
     page_title="Dashboard Jotoast",
-    page_icon="🥪",
+    page_icon=ICON,
     layout="wide"
 )
+
+# ==========================================
+# 1B. TAMPILAN (SELARAS DENGAN WEB JOTOAST)
+# ==========================================
+
+MERAH = "#E10019"
+TINTA = "#231A14"
+REDUP = "#6B5E55"
+GARIS = "#E8E0D5"
+COKELAT = "#5A3A22"
+EMAS = "#D9A21B"
+
+WARNA_SERI = {"Likes": MERAH, "Comments": COKELAT, "Shares": EMAS}
+PALET = [MERAH, COKELAT, EMAS, "#8C7B6B"]
+
+try:
+    LOGO_B64 = base64.b64encode(LOGO_PATH.read_bytes()).decode()
+except Exception:
+    LOGO_B64 = ""
+
+st.markdown(
+    """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+
+html, body, .stApp, [data-testid="stSidebar"] {
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+}
+.stApp { background: #FBF7F0; }
+.block-container { max-width: 1220px; padding-top: 2rem; }
+
+h1, h2, h3, .jt-title {
+    font-family: 'Fraunces', Georgia, serif !important;
+    font-weight: 800 !important;
+    color: #231A14;
+    letter-spacing: -0.01em;
+}
+
+[data-testid="stSidebar"] {
+    background: #F3ECE1;
+    border-right: 1px solid #E8E0D5;
+}
+
+.jt-header { display: flex; align-items: center; gap: 1.1rem; margin-bottom: .6rem; }
+.jt-header img { height: 76px; width: auto; }
+.jt-kicker {
+    color: #E10019; font-weight: 700; font-size: .8rem;
+    letter-spacing: .09em; text-transform: uppercase; margin-bottom: .2rem;
+}
+.jt-title { font-size: 2.5rem; line-height: 1.05; margin: 0; font-weight: 900 !important; }
+
+button[data-baseweb="tab"] { font-weight: 600; }
+button[data-baseweb="tab"][aria-selected="true"] { color: #E10019; }
+div[data-baseweb="tab-highlight"] { background-color: #E10019 !important; }
+div[data-baseweb="tab-border"] { background-color: #E8E0D5 !important; }
+
+[data-testid="stMetric"] {
+    background: #FFFFFF; border: 1px solid #E8E0D5;
+    border-radius: 14px; padding: 14px 18px;
+}
+.stButton > button, .stDownloadButton > button { border-radius: 10px; font-weight: 600; }
+[data-testid="stDataFrame"] {
+    border: 1px solid #E8E0D5; border-radius: 12px; overflow: hidden;
+}
+hr { border-color: #E8E0D5; }
+
+/* ---- Paksa tema terang & kontras, apa pun tema bawaan Streamlit ---- */
+:root, .stApp { color-scheme: light; }
+.block-container { padding-top: 4rem; }
+
+[data-testid="stHeader"] { background: #FBF7F0 !important; }
+[data-testid="stHeader"] *, [data-testid="stToolbar"] * { color: #231A14 !important; }
+[data-testid="stAppDeployButton"], .stDeployButton { display: none !important; }
+
+.stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div,
+[data-testid="stMarkdownContainer"] *, [data-testid="stWidgetLabel"] *,
+[data-testid="stCaptionContainer"] *, [data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"] *, [data-testid="stSidebar"] * {
+    color: #231A14;
+}
+[data-testid="stCaptionContainer"] *, [data-testid="stMetricLabel"] * { color: #6B5E55; }
+h1, h2, h3, h4, .jt-title { color: #231A14 !important; }
+.jt-kicker { color: #E10019 !important; }
+
+/* Input, tanggal, dropdown */
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div,
+[data-testid="stDateInput"] input, input, textarea {
+    background-color: #FFFFFF !important;
+    color: #231A14 !important;
+    border-color: #E8E0D5 !important;
+}
+[data-baseweb="input"], [data-baseweb="select"] > div { border: 1px solid #E8E0D5 !important; border-radius: 10px !important; }
+[data-baseweb="select"] svg, [data-baseweb="input"] svg { fill: #6B5E55 !important; }
+[data-baseweb="popover"] *, ul[role="listbox"], ul[role="listbox"] li {
+    background-color: #FFFFFF !important; color: #231A14 !important;
+}
+[data-baseweb="tag"], [data-baseweb="tag"] * { background-color: #E10019 !important; color: #FFFFFF !important; }
+
+/* Unggah file */
+[data-testid="stFileUploaderDropzone"] {
+    background: #FFFFFF !important; border: 1px dashed #D9CFC2 !important; border-radius: 12px !important;
+}
+[data-testid="stFileUploaderDropzone"] * { color: #231A14 !important; background: transparent; }
+[data-testid="stFileUploaderDropzone"] button {
+    background: #FFFFFF !important; border: 1px solid #D9CFC2 !important; border-radius: 10px !important;
+}
+
+/* Kartu metrik */
+[data-testid="stMetricValue"] * { color: #231A14 !important; font-family: 'Fraunces', Georgia, serif; font-weight: 800; }
+
+/* Kotak info: krem dengan garis merah */
+[data-testid="stAlert"] {
+    background: #F6ECDD !important;
+    border: 1px solid #E8E0D5 !important;
+    border-left: 4px solid #E10019 !important;
+    border-radius: 12px !important;
+}
+[data-testid="stAlert"] * { background: transparent !important; color: #231A14 !important; }
+[data-testid="stAlert"] svg { fill: #E10019 !important; }
+
+/* Toolbar kecil di atas grafik/tabel */
+[data-testid="stElementToolbar"] {
+    background: #FFFFFF !important; border: 1px solid #E8E0D5 !important; border-radius: 10px !important;
+}
+[data-testid="stElementToolbar"] * { color: #6B5E55 !important; background: transparent !important; }
+[data-testid="stElementToolbar"] svg { fill: #6B5E55 !important; }
+[data-testid="stVerticalBlock"] { gap: 1rem; }
+
+/* Tooltip grafik (Vega) */
+#vg-tooltip-element, .vg-tooltip {
+    background: #FFFFFF !important; color: #231A14 !important;
+    border: 1px solid #E8E0D5 !important; border-radius: 10px !important;
+    box-shadow: 0 4px 14px rgba(35,26,20,.12) !important;
+    font-family: 'Hanken Grotesk', system-ui, sans-serif !important;
+}
+#vg-tooltip-element td, #vg-tooltip-element .key, #vg-tooltip-element .value { color: #231A14 !important; }
+#vg-tooltip-element .key { color: #6B5E55 !important; }
+
+/* Sembunyikan menu "..." bawaan Vega */
+.vega-embed summary, .vega-embed .vega-actions { display: none !important; }
+
+/* Tab */
+button[data-baseweb="tab"] * { color: #6B5E55 !important; }
+button[data-baseweb="tab"][aria-selected="true"] * { color: #E10019 !important; }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+if hasattr(st, "logo"):
+    try:
+        st.logo(str(LOGO_PATH))
+    except Exception:
+        pass
+
+
+# ==========================================
+# 1C. FORMAT ANGKA, TANGGAL, DAN GRAFIK BERMEREK
+# ==========================================
+
+BULAN_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+            "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+
+URUTAN_HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+HARI_EN_ID = {
+    "Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu",
+    "Thursday": "Kamis", "Friday": "Jumat", "Saturday": "Sabtu",
+    "Sunday": "Minggu",
+}
+
+
+def id_angka(nilai, desimal=0):
+    """1234567.8 -> '1.234.568' (atau '1.234.567,8' bila desimal=1)."""
+    if nilai is None or pd.isna(nilai):
+        return "-"
+    teks = f"{float(nilai):,.{desimal}f}"
+    return teks.replace(",", "§").replace(".", ",").replace("§", ".")
+
+
+def format_angka(nilai):
+    return id_angka(nilai)
+
+
+def format_rupiah(nilai):
+    if nilai is None or pd.isna(nilai):
+        return "-"
+    return "Rp" + id_angka(nilai)
+
+
+def format_desimal(nilai):
+    return id_angka(nilai, 1)
+
+
+def tgl_id(nilai):
+    """Timestamp -> '04 Apr 2026'."""
+    waktu = pd.to_datetime(nilai, errors="coerce")
+    if pd.isna(waktu):
+        return "-"
+    return f"{waktu.day:02d} {BULAN_ID[waktu.month - 1]} {waktu.year}"
+
+
+# Label sumbu tanggal berbahasa Indonesia (Mei, Agu, Okt, Des).
+BULAN_EXPR = (
+    "replace(replace(replace(replace("
+    "timeFormat(datum.value, '%d %b'), 'May', 'Mei'), 'Aug', 'Agu'), "
+    "'Oct', 'Okt'), 'Dec', 'Des')"
+)
+
+# Angka sumbu Y memakai titik sebagai pemisah ribuan.
+FORMAT_ID = (
+    "replace(replace(replace(datum.label, regexp(',', 'g'), '#'), "
+    "regexp('[.]', 'g'), ','), regexp('#', 'g'), '.')"
+)
+
+if not hasattr(st, "_jt_bar_asli"):
+    st._jt_bar_asli = st.bar_chart
+    st._jt_line_asli = st.line_chart
+
+
+def _ke_frame(data):
+    if isinstance(data, pd.DataFrame) and data.shape[1] == 1:
+        data = data.iloc[:, 0]
+    if not isinstance(data, pd.Series) or isinstance(data.index, pd.MultiIndex):
+        return None
+    df = data.reset_index()
+    if df.shape[1] != 2:
+        return None
+    judul_x = str(data.index.name) if data.index.name is not None else ""
+    judul_y = str(data.name) if data.name is not None else ""
+    df.columns = ["x", "y"]
+    return df, judul_x, judul_y
+
+
+def _gaya(chart, tinggi=300):
+    return (
+        chart.properties(
+            height=tinggi, width="container", background="rgba(0,0,0,0)",
+            padding={"left": 8, "right": 14, "top": 8, "bottom": 4},
+        )
+        .configure_view(stroke=None)
+        .configure_axis(
+            labelColor=REDUP, titleColor=REDUP, domainColor=GARIS,
+            gridColor=GARIS, tickColor=GARIS, labelFont="Hanken Grotesk",
+        )
+        .configure_legend(
+            labelColor=TINTA, labelFont="Hanken Grotesk", labelFontSize=12,
+            symbolType="stroke",
+        )
+    )
+
+
+def _tampil(chart):
+    try:
+        st.altair_chart(chart, theme=None, width="stretch")
+    except TypeError:
+        st.altair_chart(chart, theme=None, use_container_width=True)
+
+
+def _format_y(df):
+    try:
+        besar = float(pd.to_numeric(df["y"], errors="coerce").abs().max()) >= 10
+    except Exception:
+        besar = True
+    return ",.0f" if besar else ",.2~f"
+
+
+def _sumbu_y(df, mendatar=False):
+    if mendatar:
+        return alt.Axis(format=_format_y(df), labelExpr=FORMAT_ID, tickCount=6)
+    try:
+        besar = float(pd.to_numeric(df["y"], errors="coerce").abs().max())
+    except Exception:
+        besar = 1e7
+    # Lebar minimum sumbu supaya angka besar tidak terpotong di sisi kiri.
+    if besar >= 1e7:
+        lebar = 84
+    elif besar >= 1e6:
+        lebar = 74
+    elif besar >= 1e5:
+        lebar = 62
+    elif besar >= 1e3:
+        lebar = 50
+    else:
+        lebar = 34
+    return alt.Axis(format=_format_y(df), labelExpr=FORMAT_ID, minExtent=lebar)
+
+
+def _sumbu_tanggal():
+    return alt.Axis(labelExpr=BULAN_EXPR, labelAngle=0, tickCount=8)
+
+
+def bar_merk(data, *args, **kwargs):
+    horizontal = kwargs.pop("horizontal", False)
+    hasil = _ke_frame(data)
+    if hasil is None:
+        return st._jt_bar_asli(data, *args, **kwargs)
+    df, judul_x, judul_y = hasil
+    df["x"] = df["x"].astype(str)
+    tooltip = [
+        alt.Tooltip("x:N", title=judul_x or "Kategori"),
+        alt.Tooltip("y:Q", title=judul_y or "Nilai", format=",.2~f"),
+    ]
+
+    if horizontal:
+        batang = alt.Chart(df).mark_bar(
+            color=MERAH, cornerRadiusTopRight=4, cornerRadiusBottomRight=4
+        ).encode(
+            y=alt.Y("x:N", sort=None, title=None, axis=alt.Axis(labelLimit=460)),
+            x=alt.X("y:Q", title=None, axis=_sumbu_y(df, mendatar=True)),
+            tooltip=tooltip,
+        )
+        angka = alt.Chart(df).mark_text(
+            align="left", dx=5, color=TINTA, fontSize=12
+        ).encode(
+            y=alt.Y("x:N", sort=None),
+            x=alt.X("y:Q"),
+            text=alt.Text("y:Q", format=",.0f"),
+        )
+        _tampil(_gaya(batang + angka, max(220, 34 * len(df) + 40)))
+        return
+
+    banyak = len(df) > 7 or df["x"].str.len().max() * len(df) > 70
+    chart = alt.Chart(df).mark_bar(
+        color=MERAH, cornerRadiusTopLeft=4, cornerRadiusTopRight=4
+    ).encode(
+        x=alt.X(
+            "x:N", sort=None, title=None,
+            axis=alt.Axis(labelAngle=-35 if banyak else 0, labelLimit=260),
+        ),
+        y=alt.Y("y:Q", title=None, axis=_sumbu_y(df)),
+        tooltip=tooltip,
+    )
+    _tampil(_gaya(chart))
+
+
+def _line_banyak_seri(data):
+    """Grafik garis untuk beberapa kolom sekaligus (mis. Likes, Comments, Shares)."""
+    df = data.copy()
+    df.index.name = "tanggal"
+    panjang = df.reset_index().melt(
+        id_vars="tanggal", var_name="seri", value_name="y"
+    )
+    waktu = pd.to_datetime(panjang["tanggal"], errors="coerce")
+    if waktu.isna().any():
+        return False
+    panjang["x"] = waktu
+    panjang["tgl"] = panjang["x"].map(tgl_id)
+    seri = [str(s) for s in df.columns]
+    panjang["seri"] = panjang["seri"].astype(str)
+    warna = [WARNA_SERI.get(s, PALET[i % len(PALET)]) for i, s in enumerate(seri)]
+
+    chart = alt.Chart(panjang).mark_line(
+        strokeWidth=2.2, point=alt.OverlayMarkDef(size=20)
+    ).encode(
+        x=alt.X("x:T", title=None, axis=_sumbu_tanggal()),
+        y=alt.Y("y:Q", title=None, axis=_sumbu_y(panjang)),
+        color=alt.Color(
+            "seri:N",
+            scale=alt.Scale(domain=seri, range=warna),
+            legend=alt.Legend(orient="top", title=None),
+        ),
+        tooltip=[
+            alt.Tooltip("tgl:N", title="Tanggal"),
+            alt.Tooltip("seri:N", title="Metrik"),
+            alt.Tooltip("y:Q", title="Jumlah", format=",.0f"),
+        ],
+    )
+    _tampil(_gaya(chart))
+    return True
+
+
+def line_merk(data, *args, **kwargs):
+    if (
+        isinstance(data, pd.DataFrame)
+        and data.shape[1] > 1
+        and not isinstance(data.index, pd.MultiIndex)
+    ):
+        if _line_banyak_seri(data):
+            return
+        return st._jt_line_asli(data, *args, **kwargs)
+
+    hasil = _ke_frame(data)
+    if hasil is None:
+        return st._jt_line_asli(data, *args, **kwargs)
+    df, judul_x, judul_y = hasil
+    waktu = pd.to_datetime(df["x"], errors="coerce")
+    if waktu.notna().all():
+        df["x"] = waktu
+        df["tgl"] = waktu.map(tgl_id)
+        sumbu_x = alt.X("x:T", title=None, axis=_sumbu_tanggal())
+        tip_x = alt.Tooltip("tgl:N", title=judul_x or "Tanggal")
+    else:
+        df["x"] = df["x"].astype(str)
+        sumbu_x = alt.X("x:N", sort=None, title=None)
+        tip_x = alt.Tooltip("x:N", title=judul_x or "Kategori")
+    chart = alt.Chart(df).mark_line(
+        color=MERAH, strokeWidth=2.5,
+        point=alt.OverlayMarkDef(color=MERAH, size=28),
+    ).encode(
+        x=sumbu_x,
+        y=alt.Y("y:Q", title=None, axis=_sumbu_y(df)),
+        tooltip=[tip_x, alt.Tooltip("y:Q", title=judul_y or "Nilai", format=",.2~f")],
+    )
+    _tampil(_gaya(chart))
+
+
+st.bar_chart = bar_merk
+st.line_chart = line_merk
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "02_Data_Cleaning"
@@ -26,14 +447,6 @@ TIKTOK_PATH = DATA_DIR / "tiktok_prepared.csv"
 # ==========================================
 # 2. FUNGSI BANTU
 # ==========================================
-
-def format_rupiah(nilai):
-    return "Rp" + f"{nilai:,.0f}".replace(",", ".")
-
-
-def format_angka(nilai):
-    return f"{nilai:,.0f}".replace(",", ".")
-
 
 def load_csv(path):
     if not path.exists():
@@ -70,6 +483,19 @@ def baca_data(path, unggahan):
     return data
 
 
+def tampil_tabel(data, format_kolom=None):
+    """Tabel dengan angka dan tanggal berformat Indonesia (urutan tetap numerik)."""
+    if format_kolom:
+        format_kolom = {k: f for k, f in format_kolom.items() if k in data.columns}
+        objek = data.style.format(format_kolom, na_rep="-")
+    else:
+        objek = data
+    try:
+        st.dataframe(objek, hide_index=True, width="stretch")
+    except Exception:
+        st.dataframe(objek, hide_index=True, use_container_width=True)
+
+
 def filter_tanggal(data, kolom_tanggal, tanggal_awal, tanggal_akhir):
     data = data.copy()
 
@@ -88,6 +514,13 @@ def filter_tanggal(data, kolom_tanggal, tanggal_awal, tanggal_akhir):
     return data
 
 
+def _input_tanggal(label, **kwargs):
+    try:
+        return st.date_input(label, format="DD/MM/YYYY", **kwargs)
+    except TypeError:
+        return st.date_input(label, **kwargs)
+
+
 def tampilkan_filter_tanggal(data, kolom, key):
     tanggal_valid = pd.to_datetime(
         data[kolom],
@@ -104,7 +537,7 @@ def tampilkan_filter_tanggal(data, kolom, key):
     col1, col2 = st.columns(2)
 
     with col1:
-        tanggal_awal = st.date_input(
+        tanggal_awal = _input_tanggal(
             "Tanggal awal",
             value=tanggal_min,
             min_value=tanggal_min,
@@ -113,7 +546,7 @@ def tampilkan_filter_tanggal(data, kolom, key):
         )
 
     with col2:
-        tanggal_akhir = st.date_input(
+        tanggal_akhir = _input_tanggal(
             "Tanggal akhir",
             value=tanggal_max,
             min_value=tanggal_min,
@@ -137,7 +570,21 @@ def tampilkan_filter_tanggal(data, kolom, key):
 # 3. JUDUL DASHBOARD
 # ==========================================
 
-st.title("Dashboard Data Science Jotoast")
+_logo_html = (
+    f'<img src="data:image/png;base64,{LOGO_B64}" alt="Jotoast">' if LOGO_B64 else ""
+)
+st.markdown(
+    f"""
+<div class="jt-header">
+  {_logo_html}
+  <div>
+    <div class="jt-kicker">Jotoast &middot; Data Science</div>
+    <div class="jt-title">Dashboard Data Science Jotoast</div>
+  </div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
 
 st.write(
     "Dashboard ini menampilkan ringkasan penjualan "
@@ -194,6 +641,12 @@ df_transaksi_level["total"] = pd.to_numeric(
     errors="coerce"
 )
 
+# Nama hari di data berbahasa Inggris, ditampilkan dalam bahasa Indonesia.
+if "hari" in df_transaksi_level.columns:
+    df_transaksi_level["hari"] = df_transaksi_level["hari"].map(
+        lambda h: HARI_EN_ID.get(h, h)
+    )
+
 for kolom in ["menu_id", "qty", "subtotal"]:
     df_transaksi[kolom] = pd.to_numeric(
         df_transaksi[kolom],
@@ -228,6 +681,17 @@ tab_overview, tab_bq1, tab_bq2, tab_bq3, tab_bq4 = st.tabs([
 # TAB OVERVIEW
 # ==========================================
 
+NAMA_KOLOM_OVERVIEW = {
+    "id_transaksi": "ID Transaksi",
+    "tanggal": "Tanggal",
+    "jam": "Jam",
+    "total": "Total",
+    "nama_metode_bayar": "Metode Bayar",
+    "status": "Status",
+    "hari": "Hari",
+    "jam_ke": "Jam ke",
+}
+
 with tab_overview:
 
     st.header("Overview Penjualan")
@@ -247,8 +711,9 @@ with tab_overview:
 
         if "hari" in df_overview.columns:
 
-            daftar_hari = sorted(
-                df_overview["hari"].dropna().unique().tolist()
+            ada = set(df_overview["hari"].dropna().unique().tolist())
+            daftar_hari = [h for h in URUTAN_HARI if h in ada] + sorted(
+                ada - set(URUTAN_HARI)
             )
 
             hari_dipilih = st.multiselect(
@@ -327,10 +792,15 @@ with tab_overview:
 
         st.subheader("Data Transaksi")
 
-        st.dataframe(
-            df_overview,
-            use_container_width=True,
-            hide_index=True
+        tabel_overview = (
+            df_overview
+            .drop(columns=["datetime"], errors="ignore")
+            .rename(columns=NAMA_KOLOM_OVERVIEW)
+        )
+
+        tampil_tabel(
+            tabel_overview,
+            {"Tanggal": tgl_id, "Total": format_rupiah}
         )
 
 
@@ -514,22 +984,14 @@ with tab_bq1:
                 }
             )
 
-            st.dataframe(
+            tampil_tabel(
                 tabel_menu,
-                use_container_width=True,
-                hide_index=True,
-                column_config={
-                    "Omzet": st.column_config.NumberColumn(
-                        format="Rp %d"
-                    ),
-                    "Estimasi HPP": st.column_config.NumberColumn(
-                        format="Rp %d"
-                    ),
-                    "Estimasi Laba Kotor": (
-                        st.column_config.NumberColumn(
-                            format="Rp %d"
-                        )
-                    )
+                {
+                    "Jumlah Terjual": format_angka,
+                    "Jumlah Transaksi": format_angka,
+                    "Omzet": format_rupiah,
+                    "Estimasi HPP": format_rupiah,
+                    "Estimasi Laba Kotor": format_rupiah,
                 }
             )
 
@@ -617,16 +1079,6 @@ with tab_bq2:
 
     st.subheader("Pola Penjualan Berdasarkan Hari")
 
-    urutan_hari = [
-        "Senin",
-        "Selasa",
-        "Rabu",
-        "Kamis",
-        "Jumat",
-        "Sabtu",
-        "Minggu"
-    ]
-
     penjualan_hari = (
         df_bq2
         .groupby("hari")
@@ -634,7 +1086,7 @@ with tab_bq2:
             jumlah_transaksi=("id_transaksi", "nunique"),
             omzet=("total", "sum")
         )
-        .reindex(urutan_hari, fill_value=0)
+        .reindex(URUTAN_HARI, fill_value=0)
     )
 
     col1, col2 = st.columns(2)
@@ -773,10 +1225,15 @@ with tab_bq2:
         )
     )
 
-    st.dataframe(
+    tampil_tabel(
         tabel_perbandingan,
-        use_container_width=True,
-        hide_index=True
+        {
+            "Jumlah Transaksi": format_angka,
+            "Total Omzet": format_rupiah,
+            "Jumlah Hari": format_angka,
+            "Rata-rata Transaksi per Hari": format_desimal,
+            "Rata-rata Omzet per Hari": format_rupiah,
+        }
     )
 
     st.caption(
@@ -921,22 +1378,23 @@ with tab_bq3:
             + top_pasangan["Menu B"]
         )
 
+        # Batang mendatar supaya nama pasangan menu terbaca utuh.
         st.bar_chart(
             top_pasangan.set_index("Pasangan Menu")[
                 "Jumlah Transaksi Bersama"
-            ]
+            ],
+            horizontal=True
         )
 
         st.divider()
 
         st.subheader("Tabel Analisis Pasangan Menu")
 
-        st.dataframe(
+        tampil_tabel(
             top_pasangan[
                 ["Menu A", "Menu B", "Jumlah Transaksi Bersama"]
             ],
-            use_container_width=True,
-            hide_index=True
+            {"Jumlah Transaksi Bersama": format_angka}
         )
 
         st.caption(
@@ -1174,15 +1632,16 @@ with tab_bq4:
 
                 st.info(
                     f"Views tertinggi tercatat pada "
-                    f"{hari_tertinggi['tanggal'].strftime('%d-%m-%Y')}, "
+                    f"{tgl_id(hari_tertinggi['tanggal'])}, "
                     f"sebanyak "
                     f"{format_angka(hari_tertinggi['Video Views'])} views."
                 )
 
-                st.dataframe(
-                    views_harian_detail.head(10),
-                    use_container_width=True,
-                    hide_index=True
+                tampil_tabel(
+                    views_harian_detail.head(10).rename(
+                        columns={"tanggal": "Tanggal"}
+                    ),
+                    {"Tanggal": tgl_id, "Video Views": format_angka}
                 )
 
             if "is_lonjakan" in df_bq4.columns:
@@ -1211,6 +1670,8 @@ with tab_bq4:
 
                 else:
 
+                    # Semua baris di sini sudah lonjakan, jadi kolom
+                    # is_lonjakan tidak perlu ditampilkan lagi.
                     kolom_tampil = [
                         kolom
                         for kolom in [
@@ -1219,19 +1680,27 @@ with tab_bq4:
                             "Profile Views",
                             "Likes",
                             "Comments",
-                            "Shares",
-                            "is_lonjakan"
+                            "Shares"
                         ]
                         if kolom in df_lonjakan.columns
                     ]
 
-                    st.dataframe(
-                        df_lonjakan[kolom_tampil].sort_values(
-                            "tanggal",
-                            ascending=False
-                        ),
-                        use_container_width=True,
-                        hide_index=True
+                    tabel_lonjakan = (
+                        df_lonjakan[kolom_tampil]
+                        .sort_values("tanggal", ascending=False)
+                        .rename(columns={"tanggal": "Tanggal"})
+                    )
+
+                    tampil_tabel(
+                        tabel_lonjakan,
+                        {
+                            "Tanggal": tgl_id,
+                            "Video Views": format_angka,
+                            "Profile Views": format_angka,
+                            "Likes": format_angka,
+                            "Comments": format_angka,
+                            "Shares": format_angka,
+                        }
                     )
 
             st.caption(
@@ -1241,3 +1710,6 @@ with tab_bq4:
                 "menunjukkan bahwa perubahan views disebabkan oleh "
                 "promosi tertentu."
             )
+st.markdown('<style>.stApp [data-baseweb=tag], .stApp [data-baseweb=tag] * {color:#fff !important; fill:#fff !important;}</style>', unsafe_allow_html=True)
+
+st.markdown('<style>.stApp span[data-tag], .stApp span[data-tag] * {color:#fff !important;}</style>', unsafe_allow_html=True)
