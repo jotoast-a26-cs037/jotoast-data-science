@@ -920,7 +920,16 @@ Dashboard dapat diakses secara online melalui Streamlit Community Cloud pada tau
 | 1 | Rasio besok di atas median data latih | Logistic Regression | 0,463 | 0,463 | 0,535 |
 | 2 | Rasio besok di atas median 28 hari terakhir | Logistic Regression | 0,398 | 0,365 | 0,483 |
 
-Pada percobaan 2, Random Forest mendapat F1-macro uji 0,425 (CV latih 0,432) dan akurasi 0,574.
+**Perbandingan 2 model.**
+
+| Percobaan | Model | F1-macro CV (latih) | F1-macro uji | Akurasi uji |
+|---|---|---|---|---|
+| 1 (paket C) | Logistic Regression | 0,560 | 0,463 | 0,861 |
+| 1 (paket C) | Random Forest | 0,432 | 0,455 | 0,833 |
+| 2 | Logistic Regression | 0,434 | 0,398 | 0,525 |
+| 2 | Random Forest | 0,432 | 0,425 | 0,574 |
+
+Model dipilih berdasarkan F1-macro CV pada data latih, bukan skor data uji.
 
 **Temuan.** Pada percobaan 1, kelas tinggi mencapai 50% di data latih tetapi hanya 13,9% di data uji karena rasio interaksi turun seiring waktu (rata-rata bulanan sekitar 0,035 pada awal data menjadi sekitar 0,012 pada Oktober dan November 2026), sehingga model menebak "rendah" untuk semua hari uji. Percobaan 2 dibuat setelah melihat hasil itu, memakai target relatif terhadap median 28 hari agar tidak terpengaruh pergeseran, dan proporsi kelas menjadi seimbang (0,417 latih, 0,426 uji). Namun model tetap tidak lebih baik dari pembanding "sama seperti hari ini".
 
