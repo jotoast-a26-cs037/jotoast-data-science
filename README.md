@@ -799,13 +799,13 @@ Sementara itu, file transaksi_perlu_review.csv disimpan secara terpisah sebagai 
 
 ## **B. SIDE QUEST - Supporting Development**
 
-## **11. Dashboard**
+### **11. Dashboard**
 
 Dashboard Jotoast dikembangkan menggunakan Streamlit untuk memvisualisasikan hasil analisis Data Science. Dashboard ini membantu pemilik Jotoast memahami performa penjualan dan akun TikTok sebagai bahan pertimbangan dalam menentukan strategi bisnis dan promosi.
 
 Dashboard terdiri dari lima tab utama, yaitu Overview, BQ1, BQ2, BQ3, dan BQ4.
 
-### **11.1 Overview – Ringkasan Penjualan**
+#### **11.1 Overview – Ringkasan Penjualan**
 
 Menampilkan gambaran umum performa penjualan Jotoast, meliputi:
 
@@ -817,7 +817,7 @@ Menampilkan gambaran umum performa penjualan Jotoast, meliputi:
 
 Pengguna dapat melakukan penyaringan data berdasarkan rentang tanggal, hari, dan metode pembayaran.
 
-### **11.2 BQ1 – Analisis Performa Menu**
+#### **11.2 BQ1 – Analisis Performa Menu**
 
 Menampilkan performa setiap menu berdasarkan jumlah penjualan dan omzet. Informasi yang disajikan meliputi:
 
@@ -832,7 +832,7 @@ Pengguna dapat melakukan penyaringan berdasarkan rentang tanggal dan jumlah menu
 
 Estimasi laba kotor dihitung dari omzet dikurangi estimasi HPP berdasarkan data HPP pada dataset menu. Perhitungan ini belum memperhitungkan biaya operasional lainnya.
 
-### **11.3 BQ2 – Analisis Pola Transaksi**
+#### **11.3 BQ2 – Analisis Pola Transaksi**
 
 Menampilkan pola aktivitas transaksi berdasarkan hari dan jam untuk mengetahui waktu dengan aktivitas penjualan tertinggi. Informasi yang disajikan meliputi:
 
@@ -846,7 +846,7 @@ Menampilkan pola aktivitas transaksi berdasarkan hari dan jam untuk mengetahui w
 
 Analisis menggunakan seluruh data transaksi yang tersedia tanpa filter rentang tanggal.
 
-### **11.4 BQ3 – Analisis Kombinasi Menu**
+#### **11.4 BQ3 – Analisis Kombinasi Menu**
 
 Menampilkan kombinasi dua menu yang paling sering muncul dalam transaksi yang sama. Informasi yang disajikan meliputi:
 
@@ -860,7 +860,7 @@ Pengguna dapat menentukan jumlah kombinasi menu yang ingin ditampilkan. Analisis
 
 Hasil analisis dapat digunakan sebagai referensi untuk mempertimbangkan peluang pembuatan paket menu atau strategi promosi. Kombinasi yang muncul menunjukkan pola pembelian aktual, bukan berarti menu tersebut sudah dijual sebagai paket.
 
-### **11.5 BQ4 – TikTok Overview**
+#### **11.5 BQ4 – TikTok Overview**
 
 Menampilkan gambaran performa akun TikTok Jotoast berdasarkan data agregat harian, bukan performa masing-masing video. Informasi yang disajikan meliputi:
 
@@ -877,7 +877,7 @@ Menampilkan gambaran performa akun TikTok Jotoast berdasarkan data agregat haria
 
 Pengguna dapat memilih rentang tanggal untuk melihat performa akun pada periode tertentu. Perhitungan total interaksi menggunakan kolom `comments_bersih`, yaitu kolom hasil penanganan nilai negatif pada Comments saat Data Preparation. Untuk data TikTok yang diunggah, kolom komentar dibersihkan dan identifikasi lonjakan dihitung kembali oleh dashboard.
 
-### **11.6 Pembaruan Data**
+#### **11.6 Pembaruan Data**
 
 Dashboard menyediakan fitur unggah file CSV melalui sidebar untuk memperbarui dataset yang digunakan dalam visualisasi, meliputi:
 
@@ -891,7 +891,7 @@ Apabila pengguna tidak mengunggah file baru, dashboard akan menggunakan dataset 
 
 File yang diunggah hanya digunakan selama sesi dashboard berlangsung dan tidak disimpan secara permanen. Apabila halaman dimuat ulang, pengguna perlu mengunggah kembali file jika ingin menggunakan dataset tersebut.
 
-### **11.7 Akses Dashboard**
+#### **11.7 Akses Dashboard**
 
 Dashboard dapat diakses secara online melalui Streamlit Community Cloud pada tautan berikut:
 
