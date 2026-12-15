@@ -996,6 +996,67 @@ Berikut ini mencantumkan alat dan teknologi yang digunakan pada proses Data Scie
 
 ### **14. Limitations and Future Work**
 
+Bagian ini menjelaskan keterbatasan analisis Data Science proyek Jotoast serta rencana pengembangan yang dapat dilakukan selanjutnya. Keterbatasan tersebut berkaitan dengan cakupan, kelengkapan, dan bentuk data yang tersedia. Oleh karena itu, hasil analisis perlu dibaca sesuai dengan periode dan data yang digunakan.
+
+#### **14.1 Limitations**
+
+Data transaksi yang digunakan hanya mencakup periode 1 September–31 Oktober 2026, sehingga pola musiman belum dapat disimpulkan. Catatan transaksi juga hanya tersedia pada 56 dari 61 hari kalender. Dari sembilan hari Sabtu pada periode tersebut, hanya enam yang memiliki catatan transaksi, dan belum dapat dipastikan apakah sisanya disebabkan usaha tutup atau transaksi tidak tercatat.
+
+Analisis menu memiliki keterbatasan karena tiga transaksi tidak mempunyai detail item sehingga tidak disertakan dalam perhitungan. Estimasi laba kotor hanya dihitung dari harga jual dan HPP, belum memperhitungkan biaya operasional. Selain itu, sepuluh pasangan menu teratas memiliki nilai *Lift* di bawah 1, sehingga belum menunjukkan asosiasi pembelian positif.
+
+Data TikTok yang tersedia berupa agregat harian akun, sehingga performa tiap video, jenis konten, dan waktu publikasi tidak dapat dianalisis. Penyebab lima nilai negatif pada kolom Comments juga belum diketahui. Data *Insights* Instagram tidak tersedia, sementara periode data TikTok dan transaksi berbeda. Analisis ini juga tidak menguji hubungan sebab-akibat antara aktivitas TikTok dan penjualan.
+
+Model prediksi interaksi TikTok juga memiliki keterbatasan karena hanya memakai data satu akun selama satu tahun, dengan data uji sebanyak 61 sampai 72 hari. Model belum lebih baik dari pembanding sederhana, sehingga tidak diintegrasikan ke aplikasi dan tidak dipakai sebagai dasar keputusan konten. Selain itu, percobaan 2 didefinisikan ulang setelah hasil percobaan 1 terlihat, sehingga skornya tidak dapat dibaca sebagai hasil yang diuji secara terpisah.
+
+#### **14.2 Future Work**
+
+Pengembangan selanjutnya dapat dimulai dengan mengumpulkan data transaksi dalam periode yang lebih panjang. Hari ketika usaha tutup juga perlu dicatat agar dapat dibedakan dari transaksi yang tidak terekam. Data yang lebih lengkap akan membantu memeriksa apakah pola penjualan yang ditemukan tetap konsisten.
+
+Jotoast juga disarankan mencatat jenis konten, menu yang ditampilkan, waktu unggah, dan metrik setiap publikasi. Catatan tersebut dapat digunakan untuk menguji rekomendasi menu, paket promosi, dan jadwal publikasi. Hasil sebelum dan sesudah pengujian kemudian dibandingkan sebagai bahan evaluasi.
+
+Model prediksi dapat dievaluasi ulang setelah data akun lebih panjang dan fitur tambahan seperti jenis konten, waktu unggah, dan hari libur tersedia. Model baru dapat diintegrasikan ke aplikasi apabila hasilnya lebih baik dari pembanding sederhana pada data uji.
+
 ### **15. Sources and References**
 
+Referensi yang digunakan dalam dokumen ini mencakup rujukan metode analisis dan *library* yang dipakai pada proyek. Rujukan metode meliputi analisis asosiasi dan analisis data eksploratif, sedangkan *library* meliputi pengolahan data, visualisasi, dan pemodelan. Seluruh referensi tersebut mendukung pelaksanaan analisis pada tahap *Exploratory Data Analysis* dan pemodelan.
+
+#### **15.1 Sources**
+
+Sumber data utama proyek ini berasal dari pemilik dan akun media sosial Jotoast. Informasi permasalahan usaha diperoleh melalui wawancara dengan pemilik pada 22 Oktober 2026. Data menu dan transaksi mencakup periode 1 September–31 Oktober 2026, sedangkan data TikTok Overview mencakup periode 23 November 2025–22 November 2026.
+
+#### **15.2 References**
+
+Agrawal, R., Imieliński, T., & Swami, A. (1993). Mining association rules between sets of items in large databases. *Proc. ACM SIGMOD*, 207–216. https://doi.org/10.1145/170035.170072
+
+Harris, C. R. (2020). Array programming with NumPy. *Nature*, *585*(7825), 357-362. https://doi.org/10.1038/s41586-020-2649-2
+
+Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*, *9*(3), 90-95. https://doi.org/10.1109/MCSE.2007.55
+
+McKinney, W. (2010). Data structures for statistical computing in Python. *Proc. 9th Python in Science Conference*, 56-61. https://doi.org/10.25080/Majora-92bf1922-00a
+
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, *12*, 2825–2830.
+
+Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley.
+
+Waskom, M. L. (2021). seaborn: statistical data visualization. *Journal of Open Source Software*, *6*(60), 3021. https://doi.org/10.21105/joss.03021
+
 ### **16. Team Contribution**
+
+Pengerjaan proyek Jotoast melibatkan tiga bidang, yaitu Data Science, Gen AI, dan Full-stack. Bagian Data Science dikerjakan oleh dua anggota berikut.
+
+| **Anggota**                 | **Peran**    |
+|-----------------------------|--------------|
+| Dewi Rahma Fauziah          | Data Science |
+| Kharisma Rosary Fitri Sanda | Data Science |
+
+Kontribusi Tim Data Science meliputi:
+
+- *Data Understanding* dan *Data Preparation* pada data menu, transaksi, dan TikTok.
+
+- *Exploratory Data Analysis* untuk menjawab BQ1–BQ4.
+
+- Penyusunan kamus data dan dokumentasi proyek.
+
+- Penyusunan temuan dan rekomendasi promosi.
+
+- Pengembangan *dashboard* Streamlit dan model
