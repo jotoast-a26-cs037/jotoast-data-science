@@ -800,7 +800,7 @@ Sementara itu, file transaksi_perlu_review.csv disimpan secara terpisah sebagai 
 ## **B. SIDE QUEST - Supporting Development**
 
 
-### 11. Dashboard
+### **11. Dashboard**
 
 Dashboard Jotoast dikembangkan menggunakan Streamlit untuk menyajikan hasil analisis Data Science dalam bentuk visualisasi interaktif. Dashboard ini bertujuan membantu pemilik Jotoast memahami kondisi penjualan dan performa akun TikTok sebagai bahan pertimbangan dalam menentukan strategi promosi.
 
