@@ -799,84 +799,103 @@ Sementara itu, file transaksi_perlu_review.csv disimpan secara terpisah sebagai 
 
 ## **B. SIDE QUEST - Supporting Development**
 
+## **11. Dashboard**
 
-### **11. Dashboard**
+Dashboard Jotoast dikembangkan menggunakan Streamlit untuk memvisualisasikan hasil analisis Data Science. Dashboard ini membantu pemilik Jotoast memahami performa penjualan dan akun TikTok sebagai bahan pertimbangan dalam menentukan strategi bisnis dan promosi.
 
-Dashboard Jotoast dikembangkan menggunakan Streamlit untuk menyajikan hasil analisis Data Science dalam bentuk visualisasi interaktif. Dashboard ini bertujuan membantu pemilik Jotoast memahami kondisi penjualan dan performa akun TikTok sebagai bahan pertimbangan dalam menentukan strategi promosi.
+Dashboard terdiri dari lima tab utama, yaitu Overview, BQ1, BQ2, BQ3, dan BQ4.
 
-Dashboard terdiri dari lima tab utama, yaitu:
+### **11.1 Overview – Ringkasan Penjualan**
 
-#### 11.1 Overview
+Menampilkan gambaran umum performa penjualan Jotoast, meliputi:
 
-Menampilkan ringkasan kondisi penjualan Jotoast secara keseluruhan, meliputi:
 - Total transaksi.
 - Total omzet.
 - Rata-rata nilai transaksi.
 - Tren omzet harian.
 - Tabel detail transaksi.
 
-Pengguna dapat memfilter data berdasarkan rentang tanggal, hari, dan metode pembayaran.
+Pengguna dapat melakukan penyaringan data berdasarkan rentang tanggal, hari, dan metode pembayaran.
 
-#### 11.2 BQ1 – Menu Potensial untuk Promosi
+### **11.2 BQ1 – Analisis Performa Menu**
 
-Menampilkan analisis performa setiap menu berdasarkan:
-- Jumlah produk terjual.
-- Omzet.
-- Estimasi Harga Pokok Penjualan (HPP).
-- Estimasi laba kotor.
-- Jumlah transaksi setiap menu.
+Menampilkan performa setiap menu berdasarkan jumlah penjualan dan omzet. Informasi yang disajikan meliputi:
 
-Hasil analisis disajikan melalui grafik peringkat menu berdasarkan jumlah terjual, omzet, dan estimasi laba kotor, serta tabel analisis menu. Tersedia filter tanggal dan pengaturan jumlah menu yang ingin ditampilkan.
+- Total item terjual.
+- Omzet setiap menu.
+- Estimasi HPP setiap menu.
+- Estimasi laba kotor setiap menu.
+- Jumlah transaksi yang melibatkan setiap menu.
+- Peringkat menu berdasarkan jumlah penjualan, omzet, dan estimasi laba kotor.
 
-#### 11.3 BQ2 – Pola Penjualan Berdasarkan Hari dan Jam
+Pengguna dapat melakukan penyaringan berdasarkan rentang tanggal dan jumlah menu yang ingin ditampilkan.
 
-Menampilkan pola aktivitas penjualan berdasarkan:
-- Jumlah transaksi dan omzet setiap hari.
-- Jumlah transaksi dan omzet setiap jam.
-- Perbandingan rata-rata transaksi dan omzet per hari antara hari Sabtu dan hari lainnya.
+Estimasi laba kotor dihitung dari omzet dikurangi estimasi HPP berdasarkan data HPP pada dataset menu. Perhitungan ini belum memperhitungkan biaya operasional lainnya.
 
-Visualisasi ini membantu mengidentifikasi waktu dengan aktivitas penjualan tertinggi serta memahami pola penjualan Jotoast.
+### **11.3 BQ2 – Analisis Pola Transaksi**
 
-#### 11.4 BQ3 – Menu yang Sering Dibeli Bersama
+Menampilkan pola aktivitas transaksi berdasarkan hari dan jam untuk mengetahui waktu dengan aktivitas penjualan tertinggi. Informasi yang disajikan meliputi:
 
-Menampilkan kombinasi dua menu yang paling sering muncul dalam satu transaksi. Hasil analisis disajikan dalam bentuk:
-- Total transaksi yang memiliki data menu.
-- Jumlah pasangan menu unik.
-- Frekuensi pasangan menu teratas.
-- Grafik peringkat pasangan menu.
-- Tabel frekuensi pembelian bersama.
+- Total transaksi dan omzet.
+- Visualisasi jumlah transaksi dan omzet berdasarkan hari.
+- Identifikasi hari dengan jumlah transaksi tertinggi.
+- Visualisasi jumlah transaksi dan omzet berdasarkan jam.
+- Identifikasi jam dengan jumlah transaksi tertinggi.
+- Perbandingan rata-rata jumlah transaksi dan omzet per hari antara hari Sabtu dan hari lainnya.
+- Tabel detail transaksi.
 
-Analisis ini dapat digunakan sebagai referensi dalam mempertimbangkan kombinasi menu untuk penawaran paket promosi.
+Analisis menggunakan seluruh data transaksi yang tersedia tanpa filter rentang tanggal.
 
-#### 11.5 BQ4 – TikTok Overview
+### **11.4 BQ3 – Analisis Kombinasi Menu**
+
+Menampilkan kombinasi dua menu yang paling sering muncul dalam transaksi yang sama. Informasi yang disajikan meliputi:
+
+- Jumlah transaksi yang memiliki data menu.
+- Jumlah kombinasi menu unik.
+- Frekuensi kemunculan kombinasi menu tertinggi.
+- Grafik peringkat kombinasi menu berdasarkan frekuensi kemunculan.
+- Tabel kombinasi menu beserta jumlah kemunculannya.
+
+Pengguna dapat menentukan jumlah kombinasi menu yang ingin ditampilkan. Analisis menggunakan seluruh data transaksi tanpa filter rentang tanggal.
+
+Hasil analisis dapat digunakan sebagai referensi untuk mempertimbangkan peluang pembuatan paket menu atau strategi promosi. Kombinasi yang muncul menunjukkan pola pembelian aktual, bukan berarti menu tersebut sudah dijual sebagai paket.
+
+### **11.5 BQ4 – TikTok Overview**
 
 Menampilkan gambaran performa akun TikTok Jotoast berdasarkan data agregat harian, bukan performa masing-masing video. Informasi yang disajikan meliputi:
-- Total Video Views dan Profile Views.
+
+- Total Video Views.
+- Total Profile Views.
 - Total Likes, Comments, dan Shares.
+- Total interaksi yang dihitung dari Likes, Comments, dan Shares.
 - Tren Video Views harian.
 - Tren Profile Views harian.
-- Tren interaksi harian.
-- Identifikasi hari dengan Video Views tertinggi.
-- Identifikasi hari dengan lonjakan performa berdasarkan metode Interquartile Range (IQR).
+- Tren Likes, Comments, dan Shares harian.
+- Identifikasi hari dengan jumlah Video Views tertinggi.
+- Daftar 10 hari dengan jumlah Video Views tertinggi.
+- Identifikasi hari dengan lonjakan Video Views berdasarkan metode Interquartile Range (IQR).
 
-Pengguna juga dapat memilih rentang tanggal untuk melihat performa akun pada periode tertentu.
+Pengguna dapat memilih rentang tanggal untuk melihat performa akun pada periode tertentu. Perhitungan total interaksi menggunakan kolom `comments_bersih`, yaitu kolom hasil penanganan nilai negatif pada Comments saat Data Preparation. Untuk data TikTok yang diunggah, kolom komentar dibersihkan dan identifikasi lonjakan dihitung kembali oleh dashboard.
 
-#### 11.6 Pembaruan Data
+### **11.6 Pembaruan Data**
 
-Dashboard menyediakan fitur unggah file CSV melalui sidebar untuk memperbarui data yang digunakan dalam visualisasi, meliputi:
+Dashboard menyediakan fitur unggah file CSV melalui sidebar untuk memperbarui dataset yang digunakan dalam visualisasi, meliputi:
+
 - Data transaksi.
-- Daftar menu.
-- Statistik TikTok.
+- Data menu.
+- Data TikTok Overview.
 
-Jika tidak ada file baru yang diunggah, dashboard akan menggunakan dataset yang telah disediakan dalam folder `02_Data_Cleaning`. Data yang diunggah hanya digunakan selama sesi berlangsung dan tidak disimpan secara permanen.
+File transaksi mentah yang diunggah akan diproses terlebih dahulu untuk menghasilkan data transaksi per transaksi dan data detail transaksi. Data menu digunakan untuk melengkapi informasi menu, sedangkan data TikTok akan diproses untuk menyesuaikan format tanggal, membersihkan nilai Comments, dan mengidentifikasi lonjakan Video Views.
 
-#### 11.7 Akses Dashboard
+Apabila pengguna tidak mengunggah file baru, dashboard akan menggunakan dataset yang telah disediakan dalam folder `02_Data_Cleaning`.
 
-Dashboard dapat diakses secara online melalui tautan berikut:
+File yang diunggah hanya digunakan selama sesi dashboard berlangsung dan tidak disimpan secara permanen. Apabila halaman dimuat ulang, pengguna perlu mengunggah kembali file jika ingin menggunakan dataset tersebut.
 
-**[Jotoast Data Science Dashboard](https://jotoast-dashboard.streamlit.app/)**
+### **11.7 Akses Dashboard**
 
-Dashboard dikembangkan menggunakan Streamlit dan di-deploy melalui Streamlit Community Cloud sehingga dapat diakses melalui browser.
+Dashboard dapat diakses secara online melalui Streamlit Community Cloud pada tautan berikut:
+
+[https://jotoast-dashboard.streamlit.app/](https://jotoast-dashboard.streamlit.app/)
 
 ### **12. Model Prediksi Interaksi TikTok**
 
